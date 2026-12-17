@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;background:#050506;overflow:hidden}
 </style>
 </head>
 <body>
-<div id="stage"><iframe id="f" src="info.html" title="Private Screening" allow="autoplay; encrypted-media; clipboard-write; fullscreen"></iframe></div>
+<div id="stage"><iframe id="f" title="Private Screening" allow="autoplay; encrypted-media; clipboard-write; fullscreen"></iframe></div>
 <script>
 /* 큰 화면에서는 비율에 맞춰 확대 */
 (function(){
@@ -21,6 +21,7 @@ html,body{margin:0;height:100%;background:#050506;overflow:hidden}
     f.style.cssText=z>1?"width:"+(W/z)+"px;height:"+(H/z)+"px;transform-origin:0 0;transform:scale("+z+")":"";
   }
   fit(); addEventListener("resize",fit);
+  f.src="info.html?v="+Date.now();   /* 항상 최신 파일 열기 */
 })();
 </script>
 </body>

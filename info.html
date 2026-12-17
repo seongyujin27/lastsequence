@@ -1589,7 +1589,7 @@ function setupMusic(btn, label, offText){
       player.src = "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1&enablejsapi=1" + (MUSIC.loop ? "&loop=1&playlist=" + id : "");
       player.allow = "autoplay; encrypted-media";
       player.title = MUSIC.title;
-      player.style.cssText = "position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;border:0;opacity:.01;pointer-events:none;";
+      player.style.cssText = "position:fixed;width:200px;height:200px;left:0;bottom:0;z-index:-1;border:0;opacity:.01;pointer-events:none;";
     }else{
       player = document.createElement("audio");
       player.src = MUSIC.url;
@@ -1789,14 +1789,30 @@ const MUS = (function(){
     if(!M.f || e.source !== M.f.contentWindow || typeof e.data !== "string") return;
     try{
       const d = JSON.parse(e.data);
+      if(d.info && d.info.currentTime != null && d.info.currentTime !== M.ct){ M.ct = d.info.currentTime; M.ctAt = Date.now(); }
       if(d.event === "onReady" && M.on && !M.playing) cmd("playVideo");   /* 준비 전에 눌렀으면 준비되자마자 재생 */
-      if(d.info && typeof d.info.playerState === "number"){ M.state = d.info.playerState; M.playing = M.state === 1; if(M.playing) M.fold(); }
+      if(d.info && typeof d.info.playerState === "number"){ M.state = d.info.playerState; M.playing = M.state === 1; if(M.playing) M.fold(); else if(M.state !== 3) heal(); }
     }catch(_){}
   });
   /* ── 휴대폰이 자동재생을 막으면 작은 플레이어를 띄워서 직접 누르게 하기 ── */
-  const HIDE = "position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;border:0;opacity:.01;pointer-events:none;";
+  const HIDE = "position:fixed;width:200px;height:200px;left:0;bottom:0;z-index:-1;border:0;opacity:.01;pointer-events:none;";
   const W = "min(280px,78vw)", TOP = 112;
   M.state = null; M.card = null;
+  /* ── 끄지 않았는데 휴대폰이 노래를 멈추면 이어서 재생 ── */
+  const cut = () => M.on && !M.userOff && !M.playing && !M.card && M.state !== null && M.state !== 3 && document.visibilityState !== "hidden";
+  let healT = 0, heals = 0;
+  function heal(){
+    if(healT || heals >= 5 || !cut()) return;
+    healT = setTimeout(() => { healT = 0; if(cut()){ heals++; cmd("playVideo"); healT = setTimeout(() => { healT = 0; heal(); }, 900); } }, 250);
+  }
+  /* 재생 중이라는데 4초 넘게 노래가 안 흐르면 다시 재생 */
+  setInterval(() => {
+    if(M.on && !M.userOff && !M.card && M.ct != null && document.visibilityState !== "hidden" && Date.now() - M.ctAt > 4000){ M.ctAt = Date.now(); cmd("playVideo"); }
+  }, 1000);
+  ["touchend", "click"].forEach(t => addEventListener(t, e => {
+    if(e.target.closest && e.target.closest("#lkMusic, #myBgm")) return;
+    heals = 0; if(cut()) cmd("playVideo");
+  }, true));
   M.fold = () => { if(M.card){ M.card.remove(); M.card = null; } if(M.f) M.f.style.cssText = HIDE; };
   M.ask = () => {
     if(M.card || !M.f || !M.on || M.playing) return;
@@ -1831,7 +1847,7 @@ const MUS = (function(){
     f.src = "https://www.youtube.com/embed/" + id + "?playsinline=1&enablejsapi=1&loop=1&playlist=" + id;   /* 미리 불러만 두고, 재생은 버튼 누를 때 */
     f.allow = "autoplay; encrypted-media";
     f.title = "bgm";
-    f.style.cssText = "position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;border:0;opacity:.01;pointer-events:none;";
+    f.style.cssText = "position:fixed;width:200px;height:200px;left:0;bottom:0;z-index:-1;border:0;opacity:.01;pointer-events:none;";
     f.addEventListener("load", () => {
       const listen = () => { try{ f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', "*"); }catch(_){} };
       listen(); setTimeout(listen, 700); setTimeout(listen, 2000); setTimeout(listen, 5000);
