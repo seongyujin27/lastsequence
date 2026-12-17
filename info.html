@@ -1789,10 +1789,38 @@ const MUS = (function(){
     if(!M.f || e.source !== M.f.contentWindow || typeof e.data !== "string") return;
     try{
       const d = JSON.parse(e.data);
-      if(d.info && typeof d.info.playerState === "number") M.playing = d.info.playerState === 1;
+      if(d.event === "onReady" && M.on && !M.playing) cmd("playVideo");   /* 준비 전에 눌렀으면 준비되자마자 재생 */
+      if(d.info && typeof d.info.playerState === "number"){ M.state = d.info.playerState; M.playing = M.state === 1; if(M.playing) M.fold(); }
     }catch(_){}
   });
+  /* ── 휴대폰이 자동재생을 막으면 작은 플레이어를 띄워서 직접 누르게 하기 ── */
+  const HIDE = "position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;border:0;opacity:.01;pointer-events:none;";
+  const W = "min(280px,78vw)", TOP = 112;
+  M.state = null; M.card = null;
+  M.fold = () => { if(M.card){ M.card.remove(); M.card = null; } if(M.f) M.f.style.cssText = HIDE; };
+  M.ask = () => {
+    if(M.card || !M.f || !M.on || M.playing) return;
+    const c = M.card = document.createElement("div");
+    c.style.cssText = "position:fixed;z-index:2147483000;left:50%;top:" + (TOP - 38) + "px;transform:translateX(-50%);box-sizing:border-box;width:calc(" + W + " + 14px);height:252px;background:#0B0A0D;border:1px solid #D8B46A;box-shadow:0 18px 50px rgba(0,0,0,.7);color:#F3DFA8;font:500 10px/38px Inter,sans-serif;letter-spacing:.2em;padding-left:14px;";
+    c.textContent = "TAP ▶ TO PLAY";
+    const x = document.createElement("button");
+    x.type = "button"; x.setAttribute("aria-label", "close"); x.textContent = "✕";
+    x.style.cssText = "position:absolute;right:0;top:0;width:44px;height:38px;border:0;background:none;color:inherit;font-size:13px;cursor:pointer;";
+    x.addEventListener("click", e => { e.stopPropagation(); M.fold(); });
+    c.appendChild(x); document.body.appendChild(c);
+    M.f.style.cssText = "position:fixed;z-index:2147483001;left:50%;top:" + TOP + "px;transform:translateX(-50%);width:" + W + ";height:200px;border:0;background:#000;";
+  };
+  M.watch = () => {
+    const f = M.f; let n = 0;
+    const look = () => {
+      if(M.f !== f || !M.on || M.playing) return;
+      if(M.state === 3 && n++ < 4) return setTimeout(look, 1500);   /* 불러오는 중 */
+      M.ask();
+    };
+    setTimeout(look, 3000);
+  };
   function kill(){
+    M.fold(); M.state = null;
     document.querySelectorAll('iframe[data-synopal-bgm], iframe[src*="youtube.com/embed/' + id + '"]').forEach(x => x.remove());
     M.f = null; M.playing = false;
   }
@@ -1800,13 +1828,13 @@ const MUS = (function(){
     kill();
     const f = document.createElement("iframe");
     f.dataset.synopalBgm = "1";
-    f.src = "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1&enablejsapi=1&loop=1&playlist=" + id;
+    f.src = "https://www.youtube.com/embed/" + id + "?playsinline=1&enablejsapi=1&loop=1&playlist=" + id;   /* 미리 불러만 두고, 재생은 버튼 누를 때 */
     f.allow = "autoplay; encrypted-media";
     f.title = "bgm";
     f.style.cssText = "position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;border:0;opacity:.01;pointer-events:none;";
     f.addEventListener("load", () => {
       const listen = () => { try{ f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', "*"); }catch(_){} };
-      listen(); setTimeout(listen, 700); setTimeout(listen, 2000);
+      listen(); setTimeout(listen, 700); setTimeout(listen, 2000); setTimeout(listen, 5000);
     });
     document.body.appendChild(f);
     M.f = f;
@@ -1838,19 +1866,28 @@ const MUS = (function(){
     }).observe(document.documentElement);
   }catch(_){}
   document.addEventListener("visibilitychange", () => {
-    if(document.visibilityState === "hidden" && M.on){ kill(); M.on = false; pend = true; M.onChange && M.onChange(); }
+    if(document.visibilityState === "hidden" && M.on){ cmd("pauseVideo"); M.on = false; pend = true; M.onChange && M.onChange(); }
+    else if(document.visibilityState === "visible" && pend){ pend = false; seen = true; M.start(); }   /* 다른 탭·앱에서 돌아오면 이어서 재생 */
   });
   addEventListener("pagehide", kill);
 
+  M.preload = () => { if(id && !M.f) make(); };
   M.start = (fresh, user) => {
     if(!id) return;
     if(!user && !seen){ pend = true; return; }
+    M.userOff = false; pend = false;
     claim();
-    if(fresh || !M.f) make(); else cmd("playVideo");
-    M.on = true; M.onChange && M.onChange();
+    if(!M.f) make();
+    M.on = true; cmd("playVideo");
+    M.onChange && M.onChange();
   };
-  M.stop = () => { pend = false; cmd("pauseVideo"); M.playing = false; M.on = false; M.onChange && M.onChange(); };
-  M.toggle = () => M.on ? M.stop() : M.start(false, true);
+  M.stop = () => { M.fold(); M.userOff = true; pend = false; cmd("pauseVideo"); M.playing = false; M.on = false; M.onChange && M.onChange(); };
+  /* 노래 버튼을 직접 눌렀을 때만, 휴대폰이 막으면 작은 플레이어를 보여줌 */
+  M.toggle = () => {
+    const stuck = M.on && !M.playing && !M.card && M.state !== null && M.state !== 3;
+    if(M.on && !stuck) return M.stop();
+    M.start(false, true); M.watch();
+  };
   window.__synopalMus = M;
   return M;
 })();
@@ -2972,18 +3009,14 @@ function esc2(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const np = $("#lkMusic");
   const sync = () => np.classList.toggle("on", MUS.on);
   MUS.onChange = sync;
-  MUS.start();
+  MUS.preload();
   sync();
-  /* 자동재생이 막혔으면 첫 터치 때 시작 */
-  addEventListener("pointerdown", e => {
-    if(MUS.gestured) return; MUS.gestured = true;
-    if(e.target.closest && e.target.closest("#lkMusic")) return;
-    if(MUS.on && !MUS.playing) MUS.start(true, true);
+  /* "Your invitation is ready" (또는 SKIP) 누르면 노래 시작 */
+  const enter = () => { if(!MUS.on && !MUS.userOff) MUS.start(false, true); };
+  addEventListener("click", e => {
+    if(e.target.closest && e.target.closest("#lkMain, #invSkip")) enter();
   }, true);
-  np.addEventListener("click", () => {
-    if(!np._used){ np._used = true; if(MUS.on && !MUS.playing){ MUS.start(true, true); return; } }
-    MUS.toggle();
-  });
+  np.addEventListener("click", () => MUS.toggle());
 })();
 
 $("#splash").remove();
