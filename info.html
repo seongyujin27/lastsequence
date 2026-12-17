@@ -1254,6 +1254,24 @@ div.ng.max{ display:block; margin:0 -4px 14px; }
   .th-screen{ left:18%; right:18%; top:8%; aspect-ratio:auto; height:58vh; }
   .th-ui{ left:18%; right:18%; }
 }
+
+/* 컴퓨터 화면 여백 — 더 넓히거나 줄이려면 아래 --gx(좌우), --gy(위아래) 숫자만 바꾸면 돼요 */
+@media (min-width:700px){
+  :root{ --gx:clamp(36px, 10vw, 240px); --gy:clamp(28px, 5.5vh, 56px); }
+  .topbar{ padding-left:var(--gx); padding-right:calc(var(--gx) + 360px); }
+  .tabbar{ right:var(--gx); }
+  #vHome:not(.hidden){ column-gap:44px; padding-right:var(--gx) !important; padding-bottom:var(--gy) !important; }
+  #vHome > .topbar{ margin-right:calc(var(--gx) * -1); margin-bottom:var(--gy); }
+  #vHome > .banner{ margin-left:var(--gx); height:calc(100vh - 48px - var(--gy) * 2) !important; min-height:420px; }
+  #vHome > .rvw-sec{ margin:var(--gy) 0 0 var(--gx); }
+  #vBookTab:not(.hidden), #vHalls:not(.hidden), #vMy:not(.hidden){ padding:0 var(--gx) var(--gy) !important; }
+  #vBookTab > .topbar, #vHalls > .topbar, #vMy > .topbar{ margin:0 calc(var(--gx) * -1) var(--gy); }
+  #vBookTab:not(.hidden), #vHalls:not(.hidden){ column-gap:36px; }
+  #vMy:not(.hidden){ column-gap:48px; }
+  .hall-card{ margin-bottom:34px; }
+  .hall-card .hc-img{ height:200px; }
+}
+@media (min-width:700px) and (max-width:959px){ :root{ --gx:30px; } .topbar{ padding-right:340px; } #vHome:not(.hidden){ column-gap:28px; } }
 </style>
 </head>
 <body>
