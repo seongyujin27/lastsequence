@@ -1254,22 +1254,6 @@ div.ng.max{ display:block; margin:0 -4px 14px; }
   .th-screen{ left:18%; right:18%; top:8%; aspect-ratio:auto; height:58vh; }
   .th-ui{ left:18%; right:18%; }
 }
-
-/* 컴퓨터 — 입장 화면 여백 (커튼 · 봉투 · 초대장) */
-@media (min-width:700px){
-  .lock.foyer{ padding:11vh 0 12vh; }
-  .fy-top{ transform:none; }
-  .fy-mid{ transform:scale(1.2); margin-bottom:0; }
-  .fy-cards, .fy-main{ width:min(66%,680px); }
-  .fc{ grid-template-columns:26px 1fr; gap:10px; padding:10px 12px; }
-  .fc .fi{ width:26px; height:26px; }
-  .fc .ft b{ font-size:12.5px; white-space:nowrap; }
-  .fy-main{ padding:11px 16px; }
-  .fy-main .sl{ width:34px; height:34px; font-size:16px; }
-  .fy-main .mt b{ font-size:17px; }
-  .ew{ width:min(52%,430px); }
-  .ic{ zoom:.84; }
-}
 </style>
 </head>
 <body>
@@ -2205,19 +2189,6 @@ function showTab(id){
   if(RENDER[id]) RENDER[id]();
 }
 $$("#tabbar button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
-/* 컴퓨터 — 아래로 내리면 상단 메뉴가 따라오지 않고 같이 올라가기 */
-(function(){
-  const bar = $("#tabbar"), wide = matchMedia("(min-width:700px)");
-  const sync = () => {
-    const v = $$(".view").find(x => !x.classList.contains("hidden") && x.id !== "vDetail");
-    bar.style.translate = wide.matches && v ? "0 " + -v.scrollTop + "px" : "";
-  };
-  $$(".view").forEach(v => {
-    v.addEventListener("scroll", sync, { passive:true });
-    new MutationObserver(sync).observe(v, { attributes:true, attributeFilter:["class"] });
-  });
-  wide.addEventListener("change", sync);
-})();
 
 let DK = "rc";
 const castImg = p => (p.key === "opal" ? IMAGES.castOpal : IMAGES.castSyndrome) || p.img;
