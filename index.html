@@ -17,8 +17,7 @@ html,body{margin:0;height:100%;background:#050506;overflow:hidden}
 (function(){
   var f=document.getElementById("f");
   function fit(){
-    var W=innerWidth,H=innerHeight,z=W>=700?Math.max(1,Math.min(W/1360,H/760,2.6)):1;
-    f.style.cssText=z>1?"width:"+(W/z)+"px;height:"+(H/z)+"px;transform-origin:0 0;transform:scale("+z+")":"";
+    f.style.cssText="";
   }
   fit(); addEventListener("resize",fit);
   f.src="info.html?v="+Date.now();   /* 항상 최신 파일 열기 */
