@@ -346,7 +346,7 @@ a.lk-n{ color:#111; }
 .bdots i{ width:6px; height:6px; border-radius:3px; background:rgba(255,255,255,.35); transition:width .3s, background .3s; }
 .bdots i.on{ width:16px; background:#fff; }
 
-.quick{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:16px 16px 4px; }
+.quick{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:16px 16px 4px; }
 .qk{ display:flex; flex-direction:column; align-items:center; gap:6px; font-size:10.5px; font-weight:600; letter-spacing:.04em; color:var(--ink-2); }
 .qk i{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-style:normal; font-size:20px; background:var(--bg-3); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); transition:transform .25s var(--spring), background .25s; }
 .qk:hover i{ transform:translateY(-3px); background:#26222B; }
@@ -1283,25 +1283,22 @@ const INFO = {
   name:"BellA",
   pair:"SYNDROME & OPAL",
   intro:"Protected account for ARCH SYNDROME",
-  chips:["ADULT", "FUB FREE", "ONLY CBC", "반이입"],
+  chips:["ADULT", "FUB FREE", "CBC ONLY", "비이입"],
   start:[2026, 5, 31],
   foot:["FROM BELLA", "2026"]
 };
 
 const ABOUT = [
-  { label:"ACCOUNT", items:[
-    "<b>CBC Only 반이입</b>",
-  "탐라내 찍먹•서브 자연발생 수용하나, 기존 겹드림 트친 제외 메인 발현시 정리",
-    "<b>SYNDROME</b> 로그•짤뽑•앓이 트윗 등",
-    "계정 내에서는 <b>SYNDROME만 트윗</b>"
+  { label:"ABOUT", items:[
+    "<b>Adult FUB FREE CBC ONLY 비이입</b>",
+    "ARCH Syndrome 아카이브",
+    "CBC Only 비이입",
+    "탐라 밖 겹드림 유입•연결 등 일체 수용 불가",
+    "탐라 내 찍먹만 수용 가능.<br>서브•메인 발현 시 정리 필수."
   ]},
   { label:"CARE", items:[
-    "<b>ONLY 배려</b>는 직멘•탐라유입X로 통일",
-    "계정 특성상 사실 신드롬 외에 퍼블트&amp;리트윗 할 일이 없긴 합니다."
-  ]},
-  { label:"NOTICE", items:[
-    "ARCH 캐릭터 모두 애정하고 플레이 중입니다<span class=\"sub strong\">단, 계정 내에서는 캐릭터의 탄생일 축하트윗 외엔 이야기 하지 않습니다.</span>",
-    "트친분들 프롬으로 짤뽑 솜넣 자주하는 편이에요<span class=\"sub\">불편하신 분들은 편하게 말씀해주세요</span>"
+    "신드롬과 페어 롬팔만 언급하는 계정입니다.<br>다른 분들의 페어 유입이 거의 없고 다른 캐릭터 이야기 안합니다.",
+    "트친 분들 기념일 관련 트윗만 리트윗 유입.<br>그 외에 퍼블트•직멘 등 유입 없음."
   ]}
 ];
 
@@ -1310,11 +1307,9 @@ const NG = {
   must:"필독",
   note:"읽으신 항목을 눌러서 체크해 주세요",
   items:[
-    ["저와 연결된 시점 이후에 배려리스트에 제가 아닌 타 신드롬 페어 기재 시 블락으로 대응", "", true],
-    ["드림지우기", ""],
-    ["탐넘 신드롬 페어를 잦은 유입 및 언급 시 친분 무관 정리", ""],
-    ["겹드림 견제", ""],
-    ["탐라내 허공저격 및 뒷담화", "취미로 하는 공간에서 스트레스 받고 싶지 않습니다. 앞에서 못할 말 뒤에서 안하셨으면 합니다."]
+    ["저와 연결된 시점 이후에 배려리스트에 제가 아닌 타 신드롬 페어 기재 시 블락 대처", "", true],
+    ["탐넘 신드롬 페어를 유입•언급 시 친분 무관 정리", ""],
+    ["탐라내 허공저격•뒷담화", ""]
   ]
 };
 
@@ -1912,20 +1907,6 @@ function lineSheet(it){
   });
 }
 
-/* 안내 문구 */
-ABOUT[0].label = "ABOUT";
-ABOUT[0].items = [
-  "ARCH Syndrome Archiving Account",
-  "<b>CBC Only 반이입</b>",
-  "탐라 밖 겹드림 유입 및 연결 등 일체 수용 불가",
-  "탐라 내 찍먹만 수용 가능. 서브·메인 발현 시 정리 필수.",
-  "계정 내에서는 <b>SYNDROME만 트윗</b>"
-];
-ABOUT[1].items = [
-  "신드롬과 페어 롬팔만 언급하는 계정이기에 다른 분들의 페어 유입이 거의 없습니다. NG사항만 주의해주세요.",
-  "트친 분들 기념일 관련 트윗만 리트윗으로 종종 유입. 그 외엔 퍼블트•직멘 유입X"
-];
-
 /* LOOKBOOK — 외형 프롬프트 */
 function lookbook(){
   openSheet('<div class="lb-h"><small>' + INFO.pair + '</small><b>Prompt</b></div><div id="lbB"></div>', c => {
@@ -2205,7 +2186,7 @@ RENDER.vHome = () => {
     '<div class="topbar"><span class="brand">SYNOPAL <span>PRIVÉ</span><em class="io">TONIGHT</em></span><span class="tb-ic"><button type="button" id="hBell">✉<span class="dot"></span></button><button type="button" id="hTk">✦</button></span></div>' +
     '<div class="banner" id="banner">' + slides.map((s, i) => '<div class="bslide' + (i === slides.length - 1 ? " on" : "") + '"><span class="bimg" style="--bbg:' + s.bg + '"></span>' + img(s.im) + '<div class="bt"><small></small><b></b><span></span></div></div>').join("") +
       '<div class="bdots">' + slides.map((_, i) => '<i class="' + (i === slides.length - 1 ? "on" : "") + '"></i>').join("") + '</div></div>' +
-    '<div class="quick"><button class="qk" type="button" data-q="time"><i>I</i>PROGRAM</button><button class="qk" type="button" data-q="hall"><i>II</i>VENUES</button><button class="qk" type="button" data-q="goods"><i>III</i>PROMPT</button></div>' +
+    '<div class="quick"><button class="qk" type="button" data-q="book"><i>I</i>CHECK-IN</button><button class="qk" type="button" data-q="time"><i>II</i>PROGRAM</button><button class="qk" type="button" data-q="hall"><i>III</i>VENUES</button><button class="qk" type="button" data-q="goods"><i>IV</i>PROMPT</button></div>' +
     '<div class="sec"><div class="sec-h"><h3>Tonight\'s Line-up</h3><span>' + M3[new Date().getMonth()] + ' ' + new Date().getDate() + '</span></div>' +
       '<div class="tabs2" id="chartTabs"><button type="button" class="on" data-c="now">PREMIERE</button><button type="button" data-c="soon">AFTER PARTY</button></div><div class="hscroll" id="chart"></div></div>' +
     '<div class="sec rvw-sec"><div class="sec-h"><h3>Audience Reviews</h3><span>관람객평</span></div><div class="rvw" id="reviews"></div></div>' +
@@ -2233,6 +2214,7 @@ RENDER.vHome = () => {
   v.querySelector("#hTk").addEventListener("click", () => showTab("vMy"));
   v.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => {
     const q = b.dataset.q;
+    if(q === "book") guestBook();
     if(q === "time") showTab("vBookTab");
     if(q === "hall") showTab("vHalls");
     if(q === "goods") lookbook();
@@ -2341,6 +2323,7 @@ RENDER.vMy = () => {
   const v = $("#vMy");
   v.innerHTML = '<div class="topbar"><span class="brand">PASS</span><span class="tb-ic">⚙︎</span></div>' +
     '<div class="member"><div class="mt"><b>ADMISSION</b><span>TONIGHT</span></div><span class="chip"></span><div><div class="mn"></div><div class="mm"><span>' + INFO.file + '<br>SINCE ' + PAIR.since.replace(" ~", "") + '</span><b>D+' + DDAY + '</b></div></div></div>' +
+    '<div class="sec"><div class="sec-h"><h3>Guest Guide</h3><span>CHECK-IN</span></div><div class="gmenu" id="myMenu"></div></div>' +
     '<div class="sec"><div class="sec-h"><h3>My Passes</h3><span>' + ST.tickets.length + '</span></div><div class="list" id="myTk"></div></div>' +
     '<div class="sec"><div class="sec-h"><h3>Account</h3></div><div class="list"><div class="li"><span class="lic"><i>✦</i></span><span class="lt"><b>Protected</b><span></span></span></div><div class="li"><span class="lic"><i>♡</i></span><span class="lt"><b>Pair</b><span></span></span></div><button class="li" type="button" id="myBgm"><span class="lic"><i>♪</i></span><span class="lt"><b>Soundtrack</b><span></span></span><span class="tg' + (mBtn.classList.contains("on") ? " on" : "") + '"></span></button></div></div>';
   v.querySelector(".mn").textContent = INFO.name;
@@ -2349,6 +2332,7 @@ RENDER.vMy = () => {
   ls[1].textContent = INFO.pair + " · " + PAIR.since;
   ls[2].textContent = MUSIC.title;
   v.querySelector("#myBgm").addEventListener("click", e => { mBtn.click(); e.currentTarget.querySelector(".tg").classList.toggle("on", mBtn.classList.contains("on")); toast(mBtn.classList.contains("on") ? "♪ " + MUSIC.title : "Paused"); });
+  gMenu(v.querySelector("#myMenu"), "PASS");
   const mt = v.querySelector("#myTk");
   if(!ST.tickets.length){ mt.innerHTML = '<div class="empty">No screenings yet</div>'; }
   ST.tickets.slice().reverse().forEach(t => {
