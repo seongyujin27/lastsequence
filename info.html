@@ -346,7 +346,7 @@ a.lk-n{ color:#111; }
 .bdots i{ width:6px; height:6px; border-radius:3px; background:rgba(255,255,255,.35); transition:width .3s, background .3s; }
 .bdots i.on{ width:16px; background:#fff; }
 
-.quick{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:16px 16px 4px; }
+.quick{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; padding:16px 16px 4px; }
 .qk{ display:flex; flex-direction:column; align-items:center; gap:6px; font-size:10.5px; font-weight:600; letter-spacing:.04em; color:var(--ink-2); }
 .qk i{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-style:normal; font-size:20px; background:var(--bg-3); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); transition:transform .25s var(--spring), background .25s; }
 .qk:hover i{ transform:translateY(-3px); background:#26222B; }
@@ -2014,8 +2014,8 @@ function guestBook(){
 }
 const VENUES_LIST = [
   { name:"MAIN FEATURE", desc:"The Last Sequence", url:"http://syndromeloves.me", img:IMAGES.vLoveLog },
+  { name:"PREMIERE", desc:"Private Screening", url:"https://yujin.love", img:IMAGES.vTistory },
   { name:"OPENING SLATE", desc:"Roll. Scene. Take.", url:"https://신드롬.kr", img:IMAGES.vLoveLink },
-  { name:"ARCH", desc:"Encore", url:"https://arch-syndrome.tistory.com/", img:IMAGES.vTistory },
   { name:"GIFT BOX", desc:"Collection", url:"https://mymi.love/s2q2pta8", img:IMAGES.vLoverMe }
 ];
 INFO.file = INFO.file.replace(/\d+$/, "0313");
@@ -2186,7 +2186,7 @@ RENDER.vHome = () => {
     '<div class="topbar"><span class="brand">SYNOPAL <span>PRIVÉ</span><em class="io">TONIGHT</em></span><span class="tb-ic"><button type="button" id="hBell">✉<span class="dot"></span></button><button type="button" id="hTk">✦</button></span></div>' +
     '<div class="banner" id="banner">' + slides.map((s, i) => '<div class="bslide' + (i === slides.length - 1 ? " on" : "") + '"><span class="bimg" style="--bbg:' + s.bg + '"></span>' + img(s.im) + '<div class="bt"><small></small><b></b><span></span></div></div>').join("") +
       '<div class="bdots">' + slides.map((_, i) => '<i class="' + (i === slides.length - 1 ? "on" : "") + '"></i>').join("") + '</div></div>' +
-    '<div class="quick"><button class="qk" type="button" data-q="book"><i>I</i>CHECK-IN</button><button class="qk" type="button" data-q="time"><i>II</i>PROGRAM</button><button class="qk" type="button" data-q="hall"><i>III</i>VENUES</button><button class="qk" type="button" data-q="goods"><i>IV</i>PROMPT</button></div>' +
+    '<div class="quick"><button class="qk" type="button" data-q="time"><i>I</i>PROGRAM</button><button class="qk" type="button" data-q="hall"><i>II</i>VENUES</button></div>' +
     '<div class="sec"><div class="sec-h"><h3>Tonight\'s Line-up</h3><span>' + M3[new Date().getMonth()] + ' ' + new Date().getDate() + '</span></div>' +
       '<div class="tabs2" id="chartTabs"><button type="button" class="on" data-c="now">PREMIERE</button><button type="button" data-c="soon">AFTER PARTY</button></div><div class="hscroll" id="chart"></div></div>' +
     '<div class="sec rvw-sec"><div class="sec-h"><h3>Audience Reviews</h3><span>관람객평</span></div><div class="rvw" id="reviews"></div></div>' +
@@ -2214,10 +2214,8 @@ RENDER.vHome = () => {
   v.querySelector("#hTk").addEventListener("click", () => showTab("vMy"));
   v.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => {
     const q = b.dataset.q;
-    if(q === "book") guestBook();
     if(q === "time") showTab("vBookTab");
     if(q === "hall") showTab("vHalls");
-    if(q === "goods") lookbook();
   }));
 
   function chart(kind){
@@ -2323,7 +2321,6 @@ RENDER.vMy = () => {
   const v = $("#vMy");
   v.innerHTML = '<div class="topbar"><span class="brand">PASS</span><span class="tb-ic">⚙︎</span></div>' +
     '<div class="member"><div class="mt"><b>ADMISSION</b><span>TONIGHT</span></div><span class="chip"></span><div><div class="mn"></div><div class="mm"><span>' + INFO.file + '<br>SINCE ' + PAIR.since.replace(" ~", "") + '</span><b>D+' + DDAY + '</b></div></div></div>' +
-    '<div class="sec"><div class="sec-h"><h3>Guest Guide</h3><span>CHECK-IN</span></div><div class="gmenu" id="myMenu"></div></div>' +
     '<div class="sec"><div class="sec-h"><h3>My Passes</h3><span>' + ST.tickets.length + '</span></div><div class="list" id="myTk"></div></div>' +
     '<div class="sec"><div class="sec-h"><h3>Account</h3></div><div class="list"><div class="li"><span class="lic"><i>✦</i></span><span class="lt"><b>Protected</b><span></span></span></div><div class="li"><span class="lic"><i>♡</i></span><span class="lt"><b>Pair</b><span></span></span></div><button class="li" type="button" id="myBgm"><span class="lic"><i>♪</i></span><span class="lt"><b>Soundtrack</b><span></span></span><span class="tg' + (mBtn.classList.contains("on") ? " on" : "") + '"></span></button></div></div>';
   v.querySelector(".mn").textContent = INFO.name;
@@ -2332,7 +2329,6 @@ RENDER.vMy = () => {
   ls[1].textContent = INFO.pair + " · " + PAIR.since;
   ls[2].textContent = MUSIC.title;
   v.querySelector("#myBgm").addEventListener("click", e => { mBtn.click(); e.currentTarget.querySelector(".tg").classList.toggle("on", mBtn.classList.contains("on")); toast(mBtn.classList.contains("on") ? "♪ " + MUSIC.title : "Paused"); });
-  gMenu(v.querySelector("#myMenu"), "PASS");
   const mt = v.querySelector("#myTk");
   if(!ST.tickets.length){ mt.innerHTML = '<div class="empty">No screenings yet</div>'; }
   ST.tickets.slice().reverse().forEach(t => {
